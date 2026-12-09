@@ -1,2 +1,2 @@
 plugins { id 'com.android.application' version '8.7.3' }
-android { namespace 'com.amplify.evs'; compileSdk 35; defaultConfig { applicationId 'com.amplify.evs'; minSdk 23; targetSdk 32; versionCode 5; versionName '5.0' } }
+android { buildFeatures { buildConfig true }; namespace 'com.amplify.evs'; compileSdk 35; defaultConfig { applicationId 'com.amplify.evs'; minSdk 23; targetSdk 32; versionCode 6; versionName '6.0'; buildConfigField 'String', 'SYNC_TOKEN', groovy.json.JsonOutput.toJson(System.getenv('UOLO_SYNC_TOKEN') ?: '') } }
