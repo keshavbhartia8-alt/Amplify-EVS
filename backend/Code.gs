@@ -39,3 +39,4 @@ function doPost(e){
  return out({ok:true});
  }catch(err){return out({ok:false,error:'Backend error: '+err.message});}finally{if(lock.hasLock())lock.releaseLock();}
 }
+function doGet(){const out=o=>ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);try{const p=PropertiesService.getScriptProperties();const id=p.getProperty('SHEET_ID');if(!id)return out({ok:false,error:'Run setup first'});const sh=SpreadsheetApp.openById(id).getSheetByName('SKU Master');if(!sh)return out({ok:false,error:'SKU Master missing'});return out({ok:true,service:'Uolo Kitting',masterReady:true,tokenConfigured:!!p.getProperty('TOKEN')});}catch(e){return out({ok:false,error:'Spreadsheet access failed'});}}
