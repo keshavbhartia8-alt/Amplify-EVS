@@ -18,8 +18,8 @@ function doPost(e){
  if(!p.getProperty('TOKEN')||j.token!==p.getProperty('TOKEN'))return out({ok:false});
  if(j.type==='master'){const sh=SpreadsheetApp.openById(p.getProperty('SHEET_ID')).getSheetByName('SKU Master');return out({ok:true,rows:sh.getDataRange().getDisplayValues().slice(1).filter(r=>r[4].trim().toLowerCase()==='yes')});}
  if(!/^[a-f0-9-]{36}$/.test(j.id)||!['complete','error'].includes(j.type))return out({ok:false});
- const grade=j.grade===undefined?4:Number(j.grade),series=String(j.series||'Amplify'),product=String(j.product||'EVS'),books=Number(j.books||7);
- if(!Number.isInteger(grade)||grade<0||!Number.isInteger(books)||books<1||books>1000)return out({ok:false});
+ const grade=j.grade===undefined?'4':String(j.grade).trim(),series=String(j.series||'Amplify'),product=String(j.product||'EVS'),books=Number(j.books||7);
+ if(!grade||grade.length>50||grade.includes('|')||!Number.isInteger(books)||books<1||books>1000)return out({ok:false});
  lock.waitLock(20000);
  const ss=SpreadsheetApp.openById(p.getProperty('SHEET_ID')),complete=j.type==='complete',s=ss.getSheetByName(complete?'Completed Sets':'Scan Errors'),col=complete?8:6;
  const d=new Date(Number(j.timestamp)),day=Utilities.formatDate(d,'Asia/Kolkata','yyyy-MM-dd'),time=Utilities.formatDate(d,'Asia/Kolkata','HH:mm:ss');
@@ -33,7 +33,7 @@ function doPost(e){
  const rows=Object.keys(counts).sort().map(k=>[k,counts[k][0],counts[k][2],counts[k][1]]);
  if(rows.length)summary.getRange(2,1,rows.length,4).setValues(rows);
  const gs=ss.getSheetByName('Grade Summary'),gc={};
- ['Completed Sets','Scan Errors'].forEach((n,i)=>{const sh=ss.getSheetByName(n);if(sh.getLastRow()>1)sh.getRange(2,1,sh.getLastRow()-1,i===0?8:9).getValues().forEach(row=>{const v=row[0];const k=v instanceof Date?Utilities.formatDate(v,'Asia/Kolkata','yyyy-MM-dd'):String(v);const g=i===0?Number((String(row[3]).match(/ G(\d+) /)||[])[1]||4):Number(row[6]||4);const id=k+'|'+g;if(!gc[id])gc[id]=[k,g,0,0,0];gc[id][2+i]++;if(i===0)gc[id][4]+=Number(row[4])||0;});});
+ ['Completed Sets','Scan Errors'].forEach((n,i)=>{const sh=ss.getSheetByName(n);if(sh.getLastRow()>1)sh.getRange(2,1,sh.getLastRow()-1,i===0?8:9).getValues().forEach(row=>{const v=row[0];const k=v instanceof Date?Utilities.formatDate(v,'Asia/Kolkata','yyyy-MM-dd'):String(v);const g=i===0?((String(row[3]).match(/ G([^ ]+) /)||[])[1]||'4'):String(row[6]||'4');const id=k+'|'+g;if(!gc[id])gc[id]=[k,g,0,0,0];gc[id][2+i]++;if(i===0)gc[id][4]+=Number(row[4])||0;});});
  if(gs.getLastRow()>1)gs.getRange(2,1,gs.getLastRow()-1,5).clearContent();
  const gr=Object.keys(gc).sort().map(k=>{const [d,g,c,e,b]=gc[k];return [d,g,c,b,e];});if(gr.length)gs.getRange(2,1,gr.length,5).setValues(gr);
  return out({ok:true});
