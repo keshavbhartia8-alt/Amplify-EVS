@@ -15,8 +15,8 @@ function doPost(e){
  const lock=LockService.getScriptLock();
  try{
  const j=JSON.parse(e.postData.contents),p=PropertiesService.getScriptProperties();
- if(!p.getProperty('TOKEN')||j.token!==p.getProperty('TOKEN'))return out({ok:false});
- if(j.type==='master'){const sh=SpreadsheetApp.openById(p.getProperty('SHEET_ID')).getSheetByName('SKU Master');return out({ok:true,rows:sh.getDataRange().getDisplayValues().slice(1).filter(r=>r[4].trim().toLowerCase()==='yes')});}
+ if(!p.getProperty('TOKEN')||j.token!==p.getProperty('TOKEN'))return out({ok:false,error:'Invalid sync token'});
+ if(j.type==='master'){const sh=SpreadsheetApp.openById(p.getProperty('SHEET_ID')).getSheetByName('SKU Master');if(!sh)return out({ok:false,error:'SKU Master tab missing'});return out({ok:true,rows:sh.getDataRange().getDisplayValues().slice(1).filter(r=>r[4].trim().toLowerCase()==='yes')});}
  if(!/^[a-f0-9-]{36}$/.test(j.id)||!['complete','error'].includes(j.type))return out({ok:false});
  const grade=j.grade===undefined?'4':String(j.grade).trim(),series=String(j.series||'Amplify'),product=String(j.product||'EVS'),books=Number(j.books||7);
  if(!grade||grade.length>50||grade.includes('|')||!Number.isInteger(books)||books<1||books>1000)return out({ok:false});
@@ -37,5 +37,5 @@ function doPost(e){
  if(gs.getLastRow()>1)gs.getRange(2,1,gs.getLastRow()-1,5).clearContent();
  const gr=Object.keys(gc).sort().map(k=>{const [d,g,c,e,b]=gc[k];return [d,g,c,b,e];});if(gr.length)gs.getRange(2,1,gr.length,5).setValues(gr);
  return out({ok:true});
- }catch(err){return out({ok:false});}finally{if(lock.hasLock())lock.releaseLock();}
+ }catch(err){return out({ok:false,error:'Backend error: '+err.message});}finally{if(lock.hasLock())lock.releaseLock();}
 }
