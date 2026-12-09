@@ -2,9 +2,9 @@ package com.amplify.evs;
 import android.app.*;import android.os.*;import android.content.*;import android.graphics.Color;import android.media.*;import android.view.*;import android.widget.*;import org.json.*;import java.util.*;import java.net.*;import java.io.*;
 public class MainActivity extends Activity {
 String[] codes={"AMPG4ENCBCB13525051","AMPG4ENCBGR13525051","AMPG4MACBCB13525051","AW04GKCBMB13525051","TK04HXCBMB13525051","AMP04EVSGENBBOX13525051","AMPG4EVCBCB13525051"};
-String[] grade4=codes, grade5={"AMPG5ENCBCB13525051","AMPG5ENCBGR13525051","AMPG5MACBCB13525051","AW04GKCBMB13525051","TK05HXCBMB13525051","AMP05EVSGENBBOX13525051","AMPG5EVCBCB13525051"};
+String[] grade4=codes, grade5={"AMPG5ENCBCB13525051","AMPG5ENCBGR13525051","AMPG5MACBCB13525051","AW05GKCBMB13525051","TK05HXCBMB13525051","AMP05EVSGENBBOX13525051","AMPG5EVCBCB13525051"};
 int grade=4; String prefix(){return grade==4?"":"g5_";}
-void loadGrade(){codes=grade==4?grade4:grade5;total=p.getInt(prefix()+"total",0);seen=new HashSet<>(p.getStringSet(prefix()+"seen",new HashSet<String>()));}
+void loadGrade(){codes=grade==4?grade4:grade5;total=p.getInt(prefix()+"total",0);seen=new HashSet<>(p.getStringSet(prefix()+"seen",new HashSet<String>()));seen.retainAll(Arrays.asList(codes));}
 Set<String> seen=new HashSet<>(); android.content.SharedPreferences p; TextView count,status,list; EditText scan; Button ack; ToneGenerator tone; Handler h=new Handler(); boolean alarm=false,busy=false; JSONArray queue=new JSONArray(); int total; 
 Runnable ring=new Runnable(){public void run(){if(alarm){tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD,700);h.postDelayed(this,800);}}};
 Runnable tick=new Runnable(){public void run(){sync();h.postDelayed(this,10000);}};
