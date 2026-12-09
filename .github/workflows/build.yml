@@ -24,9 +24,11 @@ jobs:
       - name: Build Debug APK
         env:
           UOLO_SYNC_TOKEN: ${{ secrets.UOLO_SYNC_TOKEN }}
-        run: gradle :app:assembleDebug --stacktrace
+        run: |
+          if [ -z "$UOLO_SYNC_TOKEN" ]; then echo "Missing UOLO_SYNC_TOKEN secret"; exit 1; fi
+          gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: Amplify-EVS-APK
+          name: Uolo-Kitting-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
