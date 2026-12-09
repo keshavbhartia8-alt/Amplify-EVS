@@ -22,6 +22,8 @@ jobs:
           yes | sdkmanager --licenses || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build Debug APK
+        env:
+          UOLO_SYNC_TOKEN: ${{ secrets.UOLO_SYNC_TOKEN }}
         run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
